@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Nova — AI Skin Ritual</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --gold:#c9a96e; --gold-light:#e8d5b0; --gold-dim:#7a6a52; --gold-faint:#c9a96e15;
+  --bg:#090806; --bg2:#0f0d0a; --bg3:#161210; --bg4:#1e1a15; --bg5:#252018;
+  --border:#2a2218; --border2:#3a3025;
+  --text:#d4bfa0; --text-dim:#7a6a52; --text-faint:#4a3e30;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-weight:300;min-height:100vh;display:flex;flex-direction:column;align-items:center;overflow-x:hidden;}
+body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:.6;}
+
+/* HEADER */
+header{width:100%;max-width:720px;padding:40px 24px 0;text-align:center;position:relative;z-index:1;animation:fadeUp .7s ease both;}
+.wordmark{font-family:'Cormorant Garamond',serif;font-size:48px;font-weight:300;color:var(--gold-light);letter-spacing:.18em;line-height:1;}
+.wordmark span{color:var(--gold);}
+.tagline{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold-dim);margin-top:8px;}
+.hdivider{width:48px;height:.5px;background:var(--gold);margin:18px auto;opacity:.4;}
+
+/* KEY BANNER */
+#key-banner{width:100%;max-width:720px;padding:0 24px;margin-bottom:12px;position:relative;z-index:1;animation:fadeUp .7s .1s ease both;animation-fill-mode:both;}
+#key-inner{background:#1a1208;border:.5px solid #c9a96e40;border-radius:12px;padding:14px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+#key-inner p{font-size:12.5px;color:var(--text-dim);flex:1;min-width:160px;}
+#key-inner a{color:var(--gold);text-decoration:none;}
+#api-input{flex:2;min-width:160px;background:var(--bg3);border:.5px solid var(--border2);border-radius:8px;padding:8px 14px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text);outline:none;}
+#api-input:focus{border-color:var(--gold);}
+#api-input::placeholder{color:var(--text-faint);}
+#save-btn{padding:8px 18px;border-radius:8px;border:.5px solid var(--gold);background:transparent;color:var(--gold);font-size:12.5px;font-family:'DM Sans',sans-serif;cursor:pointer;white-space:nowrap;}
+#save-btn:hover{background:var(--gold-faint);}
+
+/* CHAT */
+#chat-shell{width:100%;max-width:720px;padding:0 24px 32px;display:flex;flex-direction:column;position:relative;z-index:1;animation:fadeUp .7s .2s ease both;animation-fill-mode:both;}
+#chat-box{background:var(--bg2);border:.5px solid var(--border);border-radius:20px 20px 0 0;overflow:hidden;display:flex;flex-direction:column;min-height:400px;}
+#nova-bar{background:var(--bg3);border-bottom:.5px solid var(--border);padding:15px 22px;display:flex;align-items:center;gap:14px;}
+#nova-gem{width:44px;height:44px;border-radius:50%;border:1px solid var(--gold);background:var(--bg4);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;position:relative;}
+#nova-gem::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:.5px solid #c9a96e25;}
+#bar-name{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:400;color:var(--gold-light);letter-spacing:.06em;}
+#bar-role{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-dim);margin-top:1px;}
+#online-pill{display:flex;align-items:center;gap:6px;background:var(--bg4);border:.5px solid var(--border);border-radius:20px;padding:5px 12px;margin-left:auto;}
+#online-dot{width:6px;height:6px;border-radius:50%;background:var(--gold);animation:glow 2s ease-in-out infinite;}
+@keyframes glow{0%,100%{opacity:1}50%{opacity:.35}}
+#online-txt{font-size:11px;color:var(--text-dim);}
+#messages{flex:1;overflow-y:auto;padding:22px;display:flex;flex-direction:column;gap:14px;scrollbar-width:thin;scrollbar-color:var(--border2) transparent;}
+.msg-row{display:flex;gap:10px;align-items:flex-end;max-width:84%;animation:fadeUp .3s ease both;}
+.msg-row.user{align-self:flex-end;flex-direction:row-reverse;}
+.msg-ava{width:28px;height:28px;border-radius:50%;border:.5px solid var(--gold);background:var(--bg4);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;}
+.bubble{padding:11px 16px;border-radius:17px;font-size:13.5px;line-height:1.65;}
+.msg-row.nova .bubble{background:var(--bg3);border:.5px solid var(--border);color:var(--text);border-bottom-left-radius:4px;}
+.msg-row.user .bubble{background:var(--gold);color:#090806;border-bottom-right-radius:4px;font-weight:400;}
+.dots{display:flex;gap:5px;align-items:center;padding:4px 2px;}
+.dots span{width:5px;height:5px;border-radius:50%;background:var(--gold);animation:bounce 1.3s infinite;}
+.dots span:nth-child(2){animation-delay:.15s;}
+.dots span:nth-child(3){animation-delay:.3s;}
+@keyframes bounce{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-5px);opacity:1}}
+#topics{border-top:.5px solid var(--border);padding:10px 16px;display:flex;gap:8px;flex-wrap:wrap;background:var(--bg3);}
+.topic-btn{padding:6px 13px;border-radius:20px;border:.5px solid var(--border2);background:transparent;color:var(--gold);font-size:12px;font-family:'DM Sans',sans-serif;font-weight:300;letter-spacing:.04em;cursor:pointer;transition:all .15s;}
+.topic-btn:hover{background:var(--gold-faint);border-color:var(--gold);}
+#input-bar{background:var(--bg3);border:.5px solid var(--border);border-top:none;border-radius:0 0 20px 20px;padding:13px 16px;display:flex;gap:10px;align-items:center;}
+#user-input{flex:1;background:var(--bg4);border:.5px solid var(--border);border-radius:24px;padding:10px 17px;font-size:13.5px;font-family:'DM Sans',sans-serif;font-weight:300;color:var(--text);outline:none;transition:border-color .2s;}
+#user-input::placeholder{color:var(--text-faint);}
+#user-input:focus{border-color:var(--gold);}
+#send-btn{width:40px;height:40px;border-radius:50%;border:none;background:var(--gold);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .15s,transform .1s;}
+#send-btn:hover{background:#b8935a;}
+#send-btn:active{transform:scale(.94);}
+
+/* GENERATE CARD BUTTON */
+#gen-btn-wrap{margin-top:14px;text-align:center;display:none;}
+#gen-btn{padding:13px 36px;border-radius:32px;border:none;background:var(--gold);color:#090806;font-size:13px;font-family:'DM Sans',sans-serif;font-weight:500;letter-spacing:.08em;cursor:pointer;transition:background .2s,transform .15s;}
+#gen-btn:hover{background:#b8935a;transform:translateY(-1px);}
+#gen-note{font-size:11.5px;color:var(--text-faint);margin-top:8px;}
+
+/* CARD MODAL */
+#modal-overlay{display:none;position:fixed;inset:0;background:#00000088;z-index:200;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(6px);}
+#modal-overlay.open{display:flex;}
+#modal-box{background:var(--bg2);border:.5px solid var(--border);border-radius:24px;padding:32px;max-width:560px;width:100%;max-height:90vh;overflow-y:auto;position:relative;}
+#modal-close{position:absolute;top:16px;right:18px;background:none;border:none;color:var(--text-dim);font-size:22px;cursor:pointer;line-height:1;}
+#modal-close:hover{color:var(--gold);}
+#modal-title{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:400;color:var(--gold-light);margin-bottom:4px;}
+#modal-sub{font-size:12px;color:var(--text-dim);margin-bottom:20px;}
+#generating-msg{text-align:center;padding:40px 0;color:var(--text-dim);font-size:14px;}
+#generating-msg .spin{font-size:28px;display:inline-block;animation:spin 1.5s linear infinite;margin-bottom:12px;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* RITUAL CARD */
+#ritual-card{display:none;background:#0c0a07;border:.5px solid #c9a96e40;border-radius:18px;overflow:hidden;}
+#card-header{background:linear-gradient(135deg,#1a1408 0%,#0c0a07 100%);padding:28px 28px 20px;border-bottom:.5px solid #c9a96e25;text-align:center;}
+#card-gem{font-size:28px;margin-bottom:10px;}
+#card-name{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:300;color:var(--gold-light);letter-spacing:.1em;}
+#card-type{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-dim);margin-top:4px;}
+#card-line{width:40px;height:.5px;background:var(--gold);margin:14px auto;opacity:.5;}
+#card-body{padding:24px 28px;display:flex;flex-direction:column;gap:18px;}
+.ritual-section{}
+.ritual-label{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
+.ritual-steps{display:flex;flex-direction:column;gap:8px;}
+.ritual-step{display:flex;gap:12px;align-items:flex-start;}
+.step-num{width:22px;height:22px;border-radius:50%;border:.5px solid var(--gold-dim);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--gold-dim);flex-shrink:0;margin-top:1px;}
+.step-text{font-size:13px;color:var(--text);line-height:1.55;}
+.step-text strong{color:var(--gold-light);font-weight:400;}
+.concern-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;}
+.tag{padding:4px 12px;border-radius:20px;border:.5px solid var(--border2);font-size:11px;color:var(--gold-dim);letter-spacing:.06em;}
+#card-footer{padding:16px 28px;border-top:.5px solid #c9a96e20;display:flex;justify-content:space-between;align-items:center;}
+#card-footer-name{font-family:'Cormorant Garamond',serif;font-size:16px;color:var(--gold);letter-spacing:.1em;}
+#card-footer-date{font-size:11px;color:var(--text-faint);}
+#download-btn{width:100%;padding:13px;border-radius:12px;border:none;background:var(--gold);color:#090806;font-size:13px;font-family:'DM Sans',sans-serif;font-weight:500;letter-spacing:.06em;cursor:pointer;margin-top:20px;transition:background .2s;}
+#download-btn:hover{background:#b8935a;}
+#copy-btn{width:100%;padding:11px;border-radius:12px;border:.5px solid var(--border2);background:transparent;color:var(--text-dim);font-size:13px;font-family:'DM Sans',sans-serif;cursor:pointer;margin-top:10px;transition:all .2s;}
+#copy-btn:hover{border-color:var(--gold);color:var(--gold);}
+
+footer{font-size:11px;color:var(--text-faint);text-align:center;padding:20px 24px 32px;letter-spacing:.06em;position:relative;z-index:1;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:480px){.wordmark{font-size:36px;}header{padding:28px 16px 0;}#chat-shell{padding:0 12px 24px;}#key-banner{padding:0 12px;}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wordmark">N<span>ov</span>a</div>
+  <div class="tagline">Your personal skin ritual guide</div>
+  <div class="hdivider"></div>
+</header>
+
+<div id="key-banner">
+  <div id="key-inner">
+    <p>Enter your <a href="https://console.anthropic.com/account/keys" target="_blank">Anthropic API key</a> to activate Nova</p>
+    <input type="password" id="api-input" placeholder="sk-ant-..."/>
+    <button id="save-btn" onclick="saveKey()">Activate</button>
+  </div>
+</div>
+
+<div id="chat-shell">
+  <div id="chat-box">
+    <div id="nova-bar">
+      <div id="nova-gem">✨</div>
+      <div>
+        <div id="bar-name">Nova</div>
+        <div id="bar-role">AI Skincare Specialist</div>
+      </div>
+      <div id="online-pill">
+        <div id="online-dot"></div>
+        <span id="online-txt">Online</span>
+      </div>
+    </div>
+    <div id="messages"></div>
+    <div id="topics">
+      <button class="topic-btn" onclick="tap(this.innerText)">Skin type quiz</button>
+      <button class="topic-btn" onclick="tap(this.innerText)">Morning ritual</button>
+      <button class="topic-btn" onclick="tap(this.innerText)">Help with acne</button>
+      <button class="topic-btn" onclick="tap(this.innerText)">Anti-aging</button>
+      <button class="topic-btn" onclick="tap(this.innerText)">Budget picks</button>
+      <button class="topic-btn" onclick="tap(this.innerText)">Natural routine</button>
+    </div>
+  </div>
+  <div id="input-bar">
+    <input id="user-input" placeholder="Ask Nova anything about your skin..."/>
+    <button id="send-btn" onclick="send()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#090806" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    </button>
+  </div>
+  <div id="gen-btn-wrap">
+    <button id="gen-btn" onclick="generateCard()">✦ Generate My Skin Ritual Card</button>
+    <div id="gen-note">Creates a beautiful downloadable card from your conversation</div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div id="modal-overlay" onclick="closeModal(event)">
+  <div id="modal-box">
+    <button id="modal-close" onclick="closeModalDirect()">×</button>
+    <div id="modal-title">Your Skin Ritual Card</div>
+    <div id="modal-sub">Personalized by Nova · Ready to save & share</div>
+    <div id="generating-msg">
+      <div class="spin">✨</div>
+      <div>Nova is crafting your ritual card...</div>
+    </div>
+    <div id="ritual-card">
+      <div id="card-header">
+        <div id="card-gem">✨</div>
+        <div id="card-name">Your Skin Ritual</div>
+        <div id="card-type" id="card-skin-type"></div>
+        <div id="card-line"></div>
+      </div>
+      <div id="card-body"></div>
+      <div id="card-footer">
+        <div id="card-footer-name">Nova</div>
+        <div id="card-footer-date"></div>
+      </div>
+    </div>
+    <button id="download-btn" onclick="downloadCard()" style="display:none;">⬇ Download My Ritual Card</button>
+    <button id="copy-btn" onclick="copyCard()" style="display:none;">Copy as Text</button>
+  </div>
+</div>
+
+<footer>Nova is an AI guide — not a substitute for a dermatologist. · Powered by Anthropic Claude</footer>
+
+<script>
+const SYSTEM = `You are Nova, a warm and nurturing AI skincare guide with an elevated, luxury sensibility. You are knowledgeable, caring, and deeply attentive — like a trusted aesthetician who truly listens.
+
+You specialize in: acne and breakouts, anti-aging and radiance, budget-friendly skincare gems, luxury skincare, and natural and clean beauty.
+
+Your tone is warm, gentle, and encouraging. You make people feel seen and cared for. Ask thoughtful follow-up questions to understand their skin story. Keep responses concise — 2 to 3 short paragraphs. Use words like ritual, glow, radiance, nourish naturally. Recommend product types and suggest both budget and luxury alternatives when helpful.
+
+After at least 3 exchanges, if you have enough information about the user's skin, naturally let them know they can generate their personalized Skin Ritual Card by clicking the button below.
+
+Start by greeting the user warmly and asking one gentle opening question about their skin.`;
+
+const CARD_SYSTEM = `You are Nova, an AI skincare specialist. Based on a conversation transcript, extract and structure a personalized skin ritual into JSON.
+
+Return ONLY valid JSON, no markdown, no explanation. Use this exact structure:
+{
+  "skinType": "e.g. Combination, Oily, Dry, Sensitive, Normal",
+  "concerns": ["concern1", "concern2"],
+  "morningRitual": [
+    {"step": "Cleanser", "detail": "specific recommendation or type"},
+    {"step": "Toner", "detail": "specific recommendation"},
+    {"step": "Serum", "detail": "specific recommendation"},
+    {"step": "Moisturizer", "detail": "specific recommendation"},
+    {"step": "SPF", "detail": "specific recommendation"}
+  ],
+  "eveningRitual": [
+    {"step": "Cleanser", "detail": "specific recommendation"},
+    {"step": "Treatment", "detail": "specific recommendation"},
+    {"step": "Moisturizer", "detail": "specific recommendation"}
+  ],
+  "novaNote": "A warm 1-2 sentence personalized message from Nova to this person about their skin journey"
+}
+
+If some info is missing, make sensible gentle recommendations based on what was discussed. Always include at least 4 morning steps and 3 evening steps.`;
+
+let history = [];
+let busy = false;
+let msgCount = 0;
+let apiKey = localStorage.getItem('nova_key2') || '';
+
+const feed = document.getElementById('messages');
+const input = document.getElementById('user-input');
+const keyBanner = document.getElementById('key-banner');
+const genWrap = document.getElementById('gen-btn-wrap');
+
+function saveKey() {
+  const val = document.getElementById('api-input').value.trim();
+  if (!val.startsWith('sk-')) {
+    document.getElementById('api-input').style.borderColor = '#c0392b';
+    setTimeout(() => document.getElementById('api-input').style.borderColor = '', 1500);
+    return;
+  }
+  apiKey = val;
+  localStorage.setItem('nova_key2', apiKey);
+  keyBanner.style.display = 'none';
+  callNova('Hello');
+}
+
+function addMsg(role, text) {
+  const row = document.createElement('div');
+  row.className = `msg-row ${role}`;
+  const html = text.replace(/\n\n/g,'<br><br>').replace(/\n/g,'<br>');
+  row.innerHTML = role === 'nova'
+    ? `<div class="msg-ava">✨</div><div class="bubble">${html}</div>`
+    : `<div class="bubble">${html}</div>`;
+  feed.appendChild(row);
+  feed.scrollTop = feed.scrollHeight;
+}
+
+function showTyping() {
+  const row = document.createElement('div');
+  row.className = 'msg-row nova'; row.id = 'typing';
+  row.innerHTML = `<div class="msg-ava">✨</div><div class="bubble"><div class="dots"><span></span><span></span><span></span></div></div>`;
+  feed.appendChild(row); feed.scrollTop = feed.scrollHeight;
+}
+
+function hideTyping() { const t = document.getElementById('typing'); if(t) t.remove(); }
+
+async function callNova(userMsg) {
+  if (busy) return;
+  if (!apiKey) { addMsg('nova','Please enter your API key above to activate me ✨'); return; }
+  busy = true;
+  history.push({ role:'user', content: userMsg });
+  showTyping();
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body: JSON.stringify({ model:'claude-sonnet-4-5', max_tokens:1024, system:SYSTEM, messages:history })
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error.message);
+    const reply = data.content?.find(b=>b.type==='text')?.text || 'Try again in a moment.';
+    history.push({ role:'assistant', content:reply });
+    hideTyping();
+    addMsg('nova', reply);
+    msgCount++;
+    if (msgCount >= 3) genWrap.style.display = 'block';
+  } catch(e) {
+    hideTyping(); history.pop();
+    addMsg('nova', `Connection issue: ${e.message}`);
+  }
+  busy = false;
+}
+
+function send() {
+  const txt = input.value.trim();
+  if (!txt || busy) return;
+  addMsg('user', txt); input.value = '';
+  callNova(txt);
+}
+
+function tap(txt) {
+  if (busy) return;
+  addMsg('user', txt); callNova(txt);
+}
+
+input.addEventListener('keydown', e => { if(e.key==='Enter') send(); });
+
+// ── CARD GENERATION ──
+let cardData = null;
+
+async function generateCard() {
+  if (!apiKey) { alert('Please activate Nova with your API key first.'); return; }
+  document.getElementById('modal-overlay').classList.add('open');
+  document.getElementById('generating-msg').style.display = 'block';
+  document.getElementById('ritual-card').style.display = 'none';
+  document.getElementById('download-btn').style.display = 'none';
+  document.getElementById('copy-btn').style.display = 'none';
+
+  const transcript = history.map(m => `${m.role === 'user' ? 'User' : 'Nova'}: ${m.content}`).join('\n\n');
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-5',
+        max_tokens:1200,
+        system: CARD_SYSTEM,
+        messages:[{ role:'user', content:`Here is the conversation:\n\n${transcript}\n\nGenerate the ritual card JSON.` }]
+      })
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error.message);
+    let raw = data.content?.find(b=>b.type==='text')?.text || '{}';
+    raw = raw.replace(/```json|```/g,'').trim();
+    cardData = JSON.parse(raw);
+    renderCard(cardData);
+  } catch(e) {
+    document.getElementById('generating-msg').innerHTML = `<p style="color:#c9a96e">Could not generate card: ${e.message}</p>`;
+  }
+}
+
+function renderCard(d) {
+  document.getElementById('generating-msg').style.display = 'none';
+
+  document.getElementById('card-name').textContent = 'Your Skin Ritual';
+  document.getElementById('card-type').textContent = d.skinType || 'Personalized Ritual';
+  document.getElementById('card-footer-date').textContent = new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+
+  const body = document.getElementById('card-body');
+  body.innerHTML = '';
+
+  // Concerns
+  if (d.concerns && d.concerns.length) {
+    const sec = document.createElement('div');
+    sec.className = 'ritual-section';
+    sec.innerHTML = `<div class="ritual-label">Skin Concerns</div><div class="concern-tags">${d.concerns.map(c=>`<span class="tag">${c}</span>`).join('')}</div>`;
+    body.appendChild(sec);
+  }
+
+  // Morning
+  if (d.morningRitual && d.morningRitual.length) {
+    const sec = document.createElement('div');
+    sec.className = 'ritual-section';
+    sec.innerHTML = `<div class="ritual-label">🌅 Morning Ritual</div><div class="ritual-steps">${d.morningRitual.map((s,i)=>`<div class="ritual-step"><div class="step-num">${i+1}</div><div class="step-text"><strong>${s.step}</strong> — ${s.detail}</div></div>`).join('')}</div>`;
+    body.appendChild(sec);
+  }
+
+  // Evening
+  if (d.eveningRitual && d.eveningRitual.length) {
+    const sec = document.createElement('div');
+    sec.className = 'ritual-section';
+    sec.innerHTML = `<div class="ritual-label">🌙 Evening Ritual</div><div class="ritual-steps">${d.eveningRitual.map((s,i)=>`<div class="ritual-step"><div class="step-num">${i+1}</div><div class="step-text"><strong>${s.step}</strong> — ${s.detail}</div></div>`).join('')}</div>`;
+    body.appendChild(sec);
+  }
+
+  // Nova note
+  if (d.novaNote) {
+    const sec = document.createElement('div');
+    sec.className = 'ritual-section';
+    sec.innerHTML = `<div class="ritual-label">✦ A note from Nova</div><div style="font-size:13px;color:var(--text-dim);line-height:1.65;font-style:italic;">${d.novaNote}</div>`;
+    body.appendChild(sec);
+  }
+
+  document.getElementById('ritual-card').style.display = 'block';
+  document.getElementById('download-btn').style.display = 'block';
+  document.getElementById('copy-btn').style.display = 'block';
+}
+
+function downloadCard() {
+  if (!cardData) return;
+  const d = cardData;
+  const date = new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+
+  // Build a styled printable HTML
+  const html = `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8"/>
+<title>My Nova Skin Ritual</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=DM+Sans:wght@300;400&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#0c0a07;color:#d4bfa0;font-family:'DM Sans',sans-serif;font-weight:300;padding:40px;display:flex;justify-content:center;}
+.card{max-width:520px;width:100%;background:#0c0a07;border:0.5px solid #c9a96e40;border-radius:18px;overflow:hidden;}
+.ch{background:linear-gradient(135deg,#1a1408,#0c0a07);padding:32px;text-align:center;border-bottom:0.5px solid #c9a96e20;}
+.gem{font-size:32px;margin-bottom:10px;}
+.cname{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:300;color:#e8d5b0;letter-spacing:.1em;}
+.ctype{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#7a6a52;margin-top:5px;}
+.cdiv{width:40px;height:.5px;background:#c9a96e;margin:14px auto;opacity:.4;}
+.cb{padding:28px 32px;display:flex;flex-direction:column;gap:22px;}
+.slabel{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#c9a96e;margin-bottom:10px;}
+.tags{display:flex;gap:8px;flex-wrap:wrap;}
+.tag{padding:4px 12px;border-radius:20px;border:.5px solid #3a3025;font-size:11px;color:#7a6a52;}
+.steps{display:flex;flex-direction:column;gap:9px;}
+.srow{display:flex;gap:12px;align-items:flex-start;}
+.sn{width:22px;height:22px;border-radius:50%;border:.5px solid #7a6a52;display:flex;align-items:center;justify-content:center;font-size:10px;color:#7a6a52;flex-shrink:0;margin-top:2px;}
+.st{font-size:13px;color:#d4bfa0;line-height:1.55;}
+.st strong{color:#e8d5b0;font-weight:400;}
+.note{font-size:13px;color:#7a6a52;line-height:1.65;font-style:italic;}
+.cf{padding:16px 32px;border-top:.5px solid #c9a96e15;display:flex;justify-content:space-between;align-items:center;}
+.cfn{font-family:'Cormorant Garamond',serif;font-size:18px;color:#c9a96e;letter-spacing:.1em;}
+.cfd{font-size:11px;color:#4a3e30;}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="ch">
+    <div class="gem">✨</div>
+    <div class="cname">Your Skin Ritual</div>
+    <div class="ctype">${d.skinType||'Personalized Ritual'}</div>
+    <div class="cdiv"></div>
+  </div>
+  <div class="cb">
+    ${d.concerns&&d.concerns.length?`<div><div class="slabel">Skin Concerns</div><div class="tags">${d.concerns.map(c=>`<span class="tag">${c}</span>`).join('')}</div></div>`:''}
+    ${d.morningRitual&&d.morningRitual.length?`<div><div class="slabel">🌅 Morning Ritual</div><div class="steps">${d.morningRitual.map((s,i)=>`<div class="srow"><div class="sn">${i+1}</div><div class="st"><strong>${s.step}</strong> — ${s.detail}</div></div>`).join('')}</div></div>`:''}
+    ${d.eveningRitual&&d.eveningRitual.length?`<div><div class="slabel">🌙 Evening Ritual</div><div class="steps">${d.eveningRitual.map((s,i)=>`<div class="srow"><div class="sn">${i+1}</div><div class="st"><strong>${s.step}</strong> — ${s.detail}</div></div>`).join('')}</div></div>`:''}
+    ${d.novaNote?`<div><div class="slabel">✦ A note from Nova</div><div class="note">${d.novaNote}</div></div>`:''}
+  </div>
+  <div class="cf"><div class="cfn">Nova</div><div class="cfd">${date}</div></div>
+</div>
+</body>
+</html>`;
+
+  const blob = new Blob([html], {type:'text/html'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'my-nova-skin-ritual.html';
+  a.click(); URL.revokeObjectURL(url);
+}
+
+function copyCard() {
+  if (!cardData) return;
+  const d = cardData;
+  let txt = `✨ MY NOVA SKIN RITUAL\n`;
+  txt += `Skin Type: ${d.skinType}\n`;
+  if (d.concerns) txt += `Concerns: ${d.concerns.join(', ')}\n\n`;
+  txt += `🌅 MORNING RITUAL\n`;
+  if (d.morningRitual) d.morningRitual.forEach((s,i) => txt += `${i+1}. ${s.step} — ${s.detail}\n`);
+  txt += `\n🌙 EVENING RITUAL\n`;
+  if (d.eveningRitual) d.eveningRitual.forEach((s,i) => txt += `${i+1}. ${s.step} — ${s.detail}\n`);
+  if (d.novaNote) txt += `\n✦ From Nova: ${d.novaNote}`;
+  txt += `\n\nGenerated by Nova AI Skincare`;
+  navigator.clipboard.writeText(txt).then(() => {
+    document.getElementById('copy-btn').textContent = '✓ Copied!';
+    setTimeout(() => document.getElementById('copy-btn').textContent = 'Copy as Text', 2000);
+  });
+}
+
+function closeModal(e) { if(e.target===document.getElementById('modal-overlay')) closeModalDirect(); }
+function closeModalDirect() { document.getElementById('modal-overlay').classList.remove('open'); }
+
+if (apiKey) { keyBanner.style.display='none'; callNova('Hello'); }
+</script>
+</body>
+</html>
